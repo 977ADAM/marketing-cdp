@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import random
 from datetime import datetime, time, timedelta
 
@@ -7,13 +8,6 @@ from cdp.datagen.config import GenConfig
 from cdp.datagen.models import Event, IdentityKeys, Product, User
 
 STAGES = ["page_view", "product_view", "add_to_cart", "checkout", "purchase"]
-_event_counter = 0
-
-
-def _next_event_id() -> str:
-    global _event_counter
-    _event_counter += 1
-    return f"E{_event_counter:09d}"
 
 
 def _random_datetime(start, end, rng: random.Random) -> datetime:
@@ -28,8 +22,7 @@ def generate_events(
     rng: random.Random,
     products: list[Product] | None = None,
 ) -> list[Event]:
-    global _event_counter
-    _event_counter = 0
+    counter = itertools.count(1)
     product_ids = [p.product_id for p in products] if products else [f"P{i:05d}" for i in range(1, cfg.scaled(cfg.n_products) + 1)]
 
     target = cfg.scaled(cfg.n_events)
@@ -55,18 +48,16 @@ def generate_events(
             utm_medium = "cpc" if u.channel.endswith("_ads") else u.channel
             utm_campaign = f"{u.channel}_{session_start:%Y%m}"
 
-            reached = 0
             for stage_idx, stage in enumerate(STAGES):
                 if stage_idx > 0:
                     if rng.random() >= arch.advance[stage_idx - 1]:
                         break
-                reached = stage_idx
                 product_id = None if stage == "page_view" else rng.choice(product_ids)
                 email = keys.site_email if (stage == "purchase" and keys.reveals_email_on_site) else None
                 ts = session_start + timedelta(seconds=stage_idx * rng.randint(20, 180))
                 events.append(
                     Event(
-                        event_id=_next_event_id(),
+                        event_id=f"E{next(counter):09d}",
                         anonymous_id=anon,
                         device_id=dev,
                         session_id=session_id,
@@ -79,7 +70,6 @@ def generate_events(
                         email=email,
                     )
                 )
-            del reached
 
     events.sort(key=lambda e: e.timestamp)
     return events

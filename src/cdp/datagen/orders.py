@@ -36,9 +36,13 @@ def generate_orders(
         order_seq += 1
         order_id = f"O{order_seq:08d}"
 
-        chosen = {e.product_id} if e.product_id else set()
+        chosen: list[str] = []
+        if e.product_id:
+            chosen.append(e.product_id)
         for _ in range(rng.randint(0, 3)):
-            chosen.add(rng.choice(list(price_by_id)))
+            pid = rng.choice(list(price_by_id))
+            if pid not in chosen:
+                chosen.append(pid)
         amount = 0.0
         for pid in chosen:
             qty = rng.randint(1, 3)
