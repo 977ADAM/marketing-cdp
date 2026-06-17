@@ -143,8 +143,9 @@ verify Customer 360 and Segments actually recover them.
 ## Section 4 — Technology, code structure & output
 
 ### Technology
-Pure Python + Faker, fixed seed (deterministic). Dependencies in
-`pyproject.toml`: `faker`, optionally `numpy` (distributions) and `pandas`
+Pure Python + Faker, fixed seed (deterministic). Dependencies managed with
+**`uv`** (`uv add ...`, `uv run ...`) — `pyproject.toml` + `uv.lock` are the
+source of truth. Deps: `faker`, optionally `numpy` (distributions) and `pandas`
 (CSV writing; csv stdlib is an acceptable alternative).
 
 ### Code structure
