@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+# These tests cover DDL *structure* (file presence, partitioning, metadata columns),
+# not exact column names/types. Staging column types must stay aligned with the Spark
+# casts in transforms/<source>.py by manual review whenever a transform changes —
+# a type mismatch (e.g. cast("int") vs UInt32) surfaces only in the end-to-end JDBC write.
 from pathlib import Path
 
 from cdp.ingestion.config import SOURCES
