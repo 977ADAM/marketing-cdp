@@ -5,8 +5,10 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "clickhouse-connect>=0.8,<0.9",
     "faker>=40.23.0",
     "numpy>=2.4.6",
+    "pyspark==3.5.3",
 ]
 
 [dependency-groups]

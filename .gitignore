@@ -11,3 +11,9 @@ wheels/
 
 # Generated synthetic data
 /data/
+
+# Downloaded JDBC drivers
+/jars/
+
+# ClickHouse persisted data
+/.clickhouse/
