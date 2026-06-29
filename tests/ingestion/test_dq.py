@@ -27,6 +27,20 @@ def test_unique_key(spark):
         check_unique_key(dup, ["k"], "orders")
 
 
+def test_unique_composite_key(spark):
+    ok = spark.createDataFrame([{"k1": "O1", "k2": "P1"}, {"k1": "O1", "k2": "P2"}])
+    check_unique_key(ok, ["k1", "k2"], "order_items")  # no raise
+    dup = spark.createDataFrame([{"k1": "O1", "k2": "P1"}, {"k1": "O1", "k2": "P1"}])
+    with pytest.raises(DataQualityError):
+        check_unique_key(dup, ["k1", "k2"], "order_items")
+
+
+def test_values_in_accepts_generator(spark):
+    bad = spark.createDataFrame([{"event_type": "bogus"}])
+    with pytest.raises(DataQualityError, match="page_view"):
+        check_values_in(bad, "event_type", (v for v in ("page_view", "purchase")), "website_events")
+
+
 def test_no_negative(spark):
     ok = spark.createDataFrame([{"amount": 1.0}, {"amount": 0.0}])
     check_no_negative(ok, "amount", "orders")  # no raise

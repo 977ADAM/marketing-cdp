@@ -31,9 +31,10 @@ def check_no_negative(df: DataFrame, col: str, label: str) -> None:
 
 
 def check_values_in(df: DataFrame, col: str, allowed: Iterable, label: str) -> None:
-    bad = df.filter(~F.col(col).isin(list(allowed))).count()
+    allowed_list = list(allowed)  # materialize once: ``allowed`` may be a one-shot iterator
+    bad = df.filter(~F.col(col).isin(allowed_list)).count()
     if bad:
-        raise DataQualityError(f"{label}: {bad} rows with {col} outside {set(allowed)}")
+        raise DataQualityError(f"{label}: {bad} rows with {col} outside {set(allowed_list)}")
 
 
 def check_subset(
