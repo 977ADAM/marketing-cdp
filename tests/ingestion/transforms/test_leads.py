@@ -17,4 +17,4 @@ def test_leads_transform(spark):
     out = {r["lead_id"]: r for r in transform(spark.createDataFrame(rows)).collect()}
     assert set(out) == {"L1", "L2"}
     assert out["L1"]["created_date"] == dt.date(2025, 7, 1)
-    assert out["L2"]["email"] is None
+    assert out["L2"]["email"] is None and out["L2"]["phone"] is None
