@@ -16,8 +16,7 @@ def _row(**over):
 
 def test_email_events_transform(spark):
     rows = [_row(), _row(), _row(event_type="click")]
-    out = transform(spark.createDataFrame(rows)).collect()
-    assert len(out) == 2                                     # dedup by full business key
-    types = {r["event_type"] for r in out}
-    assert types == {"open", "click"}
-    assert out[0]["timestamp"].__class__ is dt.datetime
+    out = {r["event_type"]: r for r in transform(spark.createDataFrame(rows)).collect()}
+    assert set(out) == {"open", "click"}                     # dedup by full business key
+    assert out["open"]["timestamp"] == dt.datetime(2025, 8, 1, 9, 0, 0)
+    assert out["open"]["event_date"] == dt.date(2025, 8, 1)

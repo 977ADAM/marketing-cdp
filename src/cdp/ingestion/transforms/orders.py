@@ -11,7 +11,7 @@ def transform(df: DataFrame) -> DataFrame:
         F.col("order_id"),
         blank_to_null("user_id").alias("user_id"),
         F.col("email"),   # dirty value preserved for identity resolution (#3)
-        F.col("phone"),
+        F.col("phone"),   # dirty value preserved for identity resolution (#3)
         F.col("amount").cast("decimal(12,2)").alias("amount"),
         F.col("status"),
         F.col("order_date").cast("date").alias("order_date"),

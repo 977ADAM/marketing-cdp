@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime as dt
 from decimal import Decimal
 
 from cdp.ingestion.transforms.order_items import transform
@@ -15,3 +16,4 @@ def test_order_items_transform(spark):
     assert set(out) == {("O1", "P1"), ("O1", "P2")}          # dedup by (order_id, product_id)
     assert out[("O1", "P1")]["quantity"] == 2
     assert out[("O1", "P2")]["price"] == Decimal("9.99")
+    assert out[("O1", "P1")]["event_date"] == dt.date(2025, 6, 17)
