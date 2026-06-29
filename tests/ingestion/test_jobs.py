@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from cdp.ingestion import clickhouse, jdbc, readers
+from cdp.ingestion import clickhouse, config, jdbc, readers
 from cdp.ingestion.config import Source
 from cdp.ingestion.jobs import load_raw, load_staging, load_snapshot
 
@@ -12,8 +12,11 @@ def _src(partitioned=True):
                   "website_events/events_{date}.csv", lambda df: ("transformed", df))
 
 
-def test_load_raw_drops_partition_before_write(monkeypatch):
+def test_load_raw_drops_partition_before_write(monkeypatch, tmp_path):
     calls = []
+    present = tmp_path / "events.csv"
+    present.write_text("event_id\nE1\n")
+    monkeypatch.setattr(config, "source_file", lambda src, ds=None: present)
     monkeypatch.setattr(readers, "read_partition", lambda spark, src, ds: SENTINEL)
     monkeypatch.setattr(clickhouse, "drop_partition", lambda c, t, ds: calls.append(("drop", t, ds)))
     monkeypatch.setattr(jdbc, "write_df", lambda df, t, mode="append": calls.append(("write", t, df)))
@@ -24,6 +27,18 @@ def test_load_raw_drops_partition_before_write(monkeypatch):
         ("drop", "raw.website_events", "2025-06-17"),
         ("write", "raw.website_events", SENTINEL),
     ]
+
+
+def test_load_raw_skips_when_partition_file_missing(monkeypatch, tmp_path):
+    calls = []
+    missing = tmp_path / "nope.csv"
+    monkeypatch.setattr(config, "source_file", lambda src, ds=None: missing)
+    monkeypatch.setattr(clickhouse, "drop_partition", lambda c, t, ds: calls.append(("drop", t, ds)))
+    monkeypatch.setattr(jdbc, "write_df", lambda df, t, mode="append": calls.append(("write", t, df)))
+
+    load_raw.load_raw(_src(), "2025-06-17", spark=None, client=None)
+
+    assert calls == []  # sparse source with no file for this date -> nothing dropped or written
 
 
 def test_load_staging_reads_raw_transforms_then_writes(monkeypatch):
