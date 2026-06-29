@@ -6,6 +6,7 @@ _DRIVER = "com.clickhouse.jdbc.ClickHouseDriver"
 
 
 def jdbc_url(db: str) -> str:
+    """ClickHouse JDBC URL for database ``db`` (host/port from config)."""
     return f"jdbc:clickhouse://{config.CH_HOST}:{config.CH_PORT}/{db}"
 
 
