@@ -2,7 +2,10 @@
 set -euo pipefail
 
 JAR_VERSION="0.6.5"
-JAR_NAME="clickhouse-jdbc-${JAR_VERSION}-all.jar"
+# Use the "shaded" classifier: in clickhouse-jdbc 0.6.x it is the complete standalone
+# uber-jar. The "all" classifier is NOT self-contained (missing com.clickhouse.client
+# classes), which breaks the Spark JDBC driver with NoClassDefFoundError at runtime.
+JAR_NAME="clickhouse-jdbc-${JAR_VERSION}-shaded.jar"
 JAR_URL="https://repo1.maven.org/maven2/com/clickhouse/clickhouse-jdbc/${JAR_VERSION}/${JAR_NAME}"
 DEST_DIR="$(dirname "$0")/../jars"
 

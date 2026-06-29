@@ -27,7 +27,7 @@ STAGING_DB = "staging"
 # --- Filesystem locations ---
 DATA_RAW = Path(os.environ.get("CDP_DATA_RAW", "data/raw"))
 JARS_DIR = Path(os.environ.get("CDP_JARS_DIR", "jars"))
-CLICKHOUSE_JDBC_JAR = JARS_DIR / "clickhouse-jdbc-0.6.5-all.jar"
+CLICKHOUSE_JDBC_JAR = JARS_DIR / "clickhouse-jdbc-0.6.5-shaded.jar"
 
 
 @dataclass(frozen=True)
