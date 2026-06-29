@@ -14,3 +14,6 @@ wheels/
 
 # Downloaded JDBC drivers
 /jars/
+
+# ClickHouse persisted data
+/.clickhouse/
