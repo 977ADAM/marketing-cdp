@@ -8,7 +8,10 @@ from cdp.ingestion.config import Source
 
 def _read_csv(spark, path):
     # header=True, inferSchema off (default) -> every column read as String.
-    return spark.read.option("header", True).csv(str(path))
+    # Spark's CSV parser turns empty fields into NULL; the raw tables are all
+    # non-nullable String, so coalesce NULL -> "" to land the CSV verbatim
+    # (and to match what the transforms' blank_to_null expects as input).
+    return spark.read.option("header", True).csv(str(path)).na.fill("")
 
 
 def read_snapshot(spark, src: Source):

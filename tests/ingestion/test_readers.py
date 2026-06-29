@@ -27,6 +27,17 @@ def test_read_snapshot_adds_metadata_and_keeps_strings(spark, tmp_path, monkeypa
     assert dict(df.dtypes)["true_user_id"] == "string"
 
 
+def test_read_empty_field_becomes_empty_string_not_null(spark, tmp_path, monkeypatch):
+    # Raw tables are non-nullable String; ClickHouse rejects NULL into them, so the
+    # reader must land empty CSV fields as "" (not NULL, which is Spark's CSV default).
+    monkeypatch.setattr(config, "DATA_RAW", tmp_path)
+    _write_csv(tmp_path / "orders" / "orders.csv", ["order_id", "user_id"], [["O1", ""]])
+    src = Source("orders", False, ("order_id",), "orders/orders.csv", lambda df: df)
+
+    row = readers.read_snapshot(spark, src).collect()[0]
+    assert row["user_id"] == ""
+
+
 def test_read_partition_adds_event_date(spark, tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA_RAW", tmp_path)
     path = tmp_path / "website_events" / "events_2025-06-17.csv"
