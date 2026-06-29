@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import clickhouse_connect
@@ -17,7 +18,8 @@ def get_client():
     )
 
 
-def _statements(sql: str):
+def _statements(sql: str) -> Iterator[str]:
+    # Splits on ``;``; assumes DDL with no semicolons embedded in string literals.
     for stmt in sql.split(";"):
         stmt = stmt.strip()
         if stmt:
@@ -40,12 +42,15 @@ def drop_partition(client, table: str, ds: str) -> None:
 
 
 def truncate(client, table: str) -> None:
+    """Empty a table, no-op if it does not exist (used to reload snapshot sources)."""
     client.command(f"TRUNCATE TABLE IF EXISTS {table}")
 
 
 def run(client, sql: str) -> None:
+    """Execute a statement that returns no rows (DDL, ALTER, etc.)."""
     client.command(sql)
 
 
 def fetch(client, sql: str) -> list:
+    """Run a query and return its result rows (used by data-quality checks)."""
     return client.query(sql).result_rows
