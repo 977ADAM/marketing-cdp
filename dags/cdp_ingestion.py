@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime as dt
+from pathlib import Path
 
 from airflow import DAG
 from airflow.operators.python import PythonOperator
@@ -15,8 +16,6 @@ PARTITIONED = [n for n, s in SOURCES.items() if s.partitioned]
 
 
 def _init_schema():
-    from pathlib import Path
-
     client = clickhouse.get_client()
     clickhouse.apply_ddl(client, Path("/opt/airflow/sql/ddl/databases.sql"))
     clickhouse.apply_ddl(client, Path("/opt/airflow/sql/ddl/raw"))
@@ -103,5 +102,7 @@ with DAG(
     )
 
     init_schema >> snapshot_tasks
+    # All snapshots (reference data) must finish before any partitioned load starts:
+    # `snapshot_tasks` is a list, so each raw task fans in from all four snapshots.
     for n in PARTITIONED:
         snapshot_tasks >> raw_tasks[n] >> stg_tasks[n] >> dq_checks
