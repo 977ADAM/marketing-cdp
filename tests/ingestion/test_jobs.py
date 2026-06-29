@@ -43,17 +43,20 @@ def test_load_staging_reads_raw_transforms_then_writes(monkeypatch):
 
 
 def test_load_snapshot_truncates_both_layers(monkeypatch):
+    raw_df = object()       # what read_snapshot yields -> written verbatim to raw
+    reloaded = object()     # what read_table yields when raw is reloaded
     calls = []
-    monkeypatch.setattr(readers, "read_snapshot", lambda spark, src: SENTINEL)
-    monkeypatch.setattr(jdbc, "read_table", lambda spark, table, predicate=None: SENTINEL)
+    monkeypatch.setattr(readers, "read_snapshot", lambda spark, src: raw_df)
+    monkeypatch.setattr(jdbc, "read_table", lambda spark, table, predicate=None: reloaded)
     monkeypatch.setattr(clickhouse, "truncate", lambda c, t: calls.append(("truncate", t)))
-    monkeypatch.setattr(jdbc, "write_df", lambda df, t, mode="append": calls.append(("write", t)))
+    monkeypatch.setattr(jdbc, "write_df", lambda df, t, mode="append": calls.append(("write", t, df)))
 
     load_snapshot.load_snapshot(_src(partitioned=False), spark=None, client=None)
 
+    # raw gets the untransformed snapshot; staging gets transform(reloaded raw).
     assert calls == [
         ("truncate", "raw.website_events"),
-        ("write", "raw.website_events"),
+        ("write", "raw.website_events", raw_df),
         ("truncate", "staging.website_events"),
-        ("write", "staging.website_events"),
+        ("write", "staging.website_events", ("transformed", reloaded)),
     ]
